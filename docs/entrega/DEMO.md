@@ -1,26 +1,27 @@
 # Demostración reproducible (proyecto final)
 
-Esta carpeta acompaña al informe `Informe_KitchenLink_Migracion_Nube.pdf`. Aquí están las
-instrucciones para repetir la demostración y las capturas originales (`evidencias/`).
+Esta carpeta acompaña al informe `Informe_KitchenLink_Migracion_Nube.pdf`. Tiene las instrucciones
+para repetir la demostración y, en `evidencias/`, las capturas originales.
 
 ## Qué es real y qué es propuesta
 
 | Parte | Estado |
 |---|---|
-| Entorno `dev` en AWS (`mx-central-1`): CloudFront, S3, API Gateway HTTP y WebSocket, 17 Lambdas en Rust, Aurora Serverless v2, DynamoDB, Cognito, EventBridge/SQS, KMS, Secrets Manager, 44 alarmas y presupuesto de $50 USD | **Real**, desplegado con Terraform. Se destruye después de la presentación (16/12/2026) |
+| Entorno `dev` en AWS (`mx-central-1`): CloudFront, S3, API Gateway HTTP y WebSocket, 18 Lambdas en Rust, Aurora Serverless v2, DynamoDB, Cognito, EventBridge/SQS, KMS, Secrets Manager, 46 alarmas y presupuesto de $50 USD | **Real**, desplegado con Terraform. Se destruye después de la presentación (16/12/2026) |
 | Demo local con Docker (`http://127.0.0.1:3000`) | **Real**, se puede repetir en cualquier equipo con Docker |
-| Agente local offline, cobro con Stripe, entornos `staging` y `prod`, región secundaria | **Propuesta**: diseñado y documentado, no desplegado |
+| Suscripciones con Stripe en modo de prueba (planes por sucursal, pago de implementación, portal de pago) | **Real** en el entorno `dev` |
+| Agente local offline, Stripe en modo real, entornos `staging` y `prod`, región secundaria | **Propuesta**: diseñado y documentado, no desplegado |
 
 ## Requisitos
 
 - Docker con Docker Compose v2.
 - Node.js 22 o superior y Python 3 (solo para las pruebas automáticas).
-- La primera construcción compila Rust dentro de Docker: unos 3 minutos.
+- La primera vez, Docker compila el código de Rust; tarda unos 3 minutos.
 
 ## 1. Iniciar el servicio
 
 ```sh
-git clone https://github.com/Alejovar/KitchenLink-SaaS.git
+git clone https://github.com/ImAlejovar/KitchenLink-SaaS.git
 cd KitchenLink-SaaS
 docker compose -f local/docker-compose.yml --profile demo up -d --build
 docker compose -f local/docker-compose.yml --profile demo ps   # app (healthy), mysql (healthy), dynamodb
@@ -28,7 +29,7 @@ docker compose -f local/docker-compose.yml --profile demo ps   # app (healthy), 
 
 ## 2. Acceder
 
-Abrir <http://127.0.0.1:3000/login> y pulsar «Usar usuario y contraseña».
+Abrir <http://127.0.0.1:3000/login> y pulsar "Usar usuario y contraseña".
 
 | Usuario | Rol | Pantalla |
 |---|---|---|
@@ -54,9 +55,10 @@ docker compose -f local/docker-compose.yml --profile demo stop    # el sistema d
 docker compose -f local/docker-compose.yml --profile demo start   # vuelve en ~10 s con los mismos datos
 ```
 
-`stop`/`start` conserva los datos. `down` borra los contenedores y la base vuelve a la semilla
-inicial, porque la demo usa un volumen temporal a propósito (cada demostración empieza limpia).
-Para conservar datos entre `down` y `up` habría que declarar un volumen con nombre para MySQL.
+`stop`/`start` conserva los datos. `down` borra los contenedores y la base regresa a la semilla
+inicial: la demo usa un volumen temporal a propósito, para que cada demostración empiece limpia.
+Si se quisieran conservar los datos entre `down` y `up`, habría que declarar un volumen con nombre
+para MySQL.
 
 ## 4. Entorno en AWS (solo durante el periodo de la demo)
 
@@ -74,5 +76,5 @@ curl -s -o /dev/null -w "%{http_code}\n" https://kitchenlink.site               
 curl -s -w " %{http_code}\n" https://jacaranda.kitchenlink.site/v1/orders/tables       # 401: la API exige token
 ```
 
-El despliegue completo está en `docs/runbooks/despliegue.md` y el regreso a la versión anterior
-en `docs/runbooks/rollback.md`.
+Para levantar una copia propia en AWS, con dominio y Stripe, seguir la [guía de AWS](GUIA_AWS.md).
+El regreso a la versión anterior está en `docs/runbooks/rollback.md`.
